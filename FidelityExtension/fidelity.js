@@ -49,7 +49,14 @@ chrome.storage.local.get("props", function (item) {
 	 **/
 	let expirationDates = document.getElementsByClassName("expiration-date");
 	
-	if(expirationDates.length == 1) {		
+	let singleDate = expirationDates.length ? true : false;
+	for(let i = 1; i < expirationDates.length; i++) {
+		if(expirationDates[i-1]?.innerText != expirationDates[i]?.innerText) {
+			singleDate = false;
+		}
+	}
+	
+	if(singleDate) {		
 		let STRIKE_INDEX = 0;
 		let PPD_INDEX = 6;
 		let TV_INDEX = 9;
@@ -57,18 +64,20 @@ chrome.storage.local.get("props", function (item) {
 		let DELTA_INDEX = 12;
 		let THETA_INDEX = 13;
 		
-		let optionStrategy = document.getElementsByClassName("binding-val")[0].innerText;
+		let optionStrategy = document.getElementsByClassName("binding-val")[0]?.innerText;
 		if(optionStrategy == "Calls") {
 			TV_INDEX = 10;
 			IV_INDEX = 11;
-		} else {		
+		} else if(optionStrategy == "Puts") {		
 			let headerRow = document.getElementsByClassName("ag-header-row ag-header-row-column")[0];
 			headerRow.children[PPD_INDEX].getElementsByClassName("ag-header-cell-text")[0].innerHTML = "Premium per day";
+		} else {
+			return;
 		}
 		
 		let expirationText = expirationDates[0]?.innerText || undefined;
-		if(expirationText && expirationText.indexOf("(W)") >= 0) {
-			expirationText = expirationText.replace("(W)", "").replace("PM", "");
+		if(expirationText) {
+			expirationText = expirationText.replace("(W)", "").replace("PM", "").replace("(M)", "").replace("AM", "");
 		}
 		
 		// set max theta and time value, used later for calculating and highlighting max theta and time value
