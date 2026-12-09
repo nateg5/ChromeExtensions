@@ -1,0 +1,32 @@
+{
+  "name": "Google Maps Top Rated",
+  "version": "1.7",
+  "description": "Easily and quickly find the highest rated and most reviewed listings on Google Maps.",
+  "permissions": ["storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*.google.com/*"],
+      "js": ["topRated.js"]
+    }
+  ],
+  "host_permissions": ["https://*.google.com/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "images/maps16.png",
+      "32": "images/maps32.png",
+      "48": "images/maps48.png",
+      "128": "images/maps128.png"
+    }
+  },
+  "icons": {
+    "16": "images/maps16.png",
+    "32": "images/maps32.png",
+    "48": "images/maps48.png",
+    "128": "images/maps128.png"
+  },
+  "manifest_version": 3
+}
