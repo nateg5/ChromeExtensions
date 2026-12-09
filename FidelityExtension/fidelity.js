@@ -56,18 +56,21 @@ chrome.storage.local.get("props", function (item) {
 		}
 	}
 	
-	if(singleDate) {		
+	if(singleDate) {	
+		let numColumns = 14;
+	
 		let STRIKE_INDEX = 0;
-		let PPD_INDEX = 6;
-		let TV_INDEX = 9;
-		let IV_INDEX = 10;
+		let BID_INDEX = 3;
+		let PPD_INDEX = 4;
+		let TV_INDEX = 6;
+		let IV_INDEX = 11;
 		let DELTA_INDEX = 12;
 		let THETA_INDEX = 13;
 		
 		let optionStrategy = document.getElementsByClassName("binding-val")[0]?.innerText;
 		if(optionStrategy == "Calls") {
-			TV_INDEX = 10;
-			IV_INDEX = 11;
+			TV_INDEX = 5;
+			IV_INDEX = 10;
 		} else if(optionStrategy == "Puts") {		
 			let headerRow = document.getElementsByClassName("ag-header-row ag-header-row-column")[0];
 			headerRow.children[PPD_INDEX].getElementsByClassName("ag-header-cell-text")[0].innerHTML = "Premium per day";
@@ -85,13 +88,13 @@ chrome.storage.local.get("props", function (item) {
 		let minIvValue = 100;
 		let maxTheta = 0;
 
-		let gridRows = document.getElementsByClassName("ag-row ag-row-level-1") || undefined;
+		let gridRows = document.getElementsByClassName("ag-center-cols-container")[0].getElementsByClassName("ag-row ag-row-level-1") || undefined;
 		
 		// pre iterate through row to find the max theta
 		for(let i = 0; gridRows && i < gridRows.length; i++) {
 			let selectedRow = gridRows[i] || undefined;
 			
-			if(selectedRow && selectedRow.children.length == 14) {
+			if(selectedRow && selectedRow.children.length == numColumns) {
 				let timeValue = Math.abs(Number(selectedRow.children[TV_INDEX].innerText));
 				let ivValue = Math.abs(Number(selectedRow.children[IV_INDEX].innerText.replace("%", "")));
 				let theta = Math.abs(Number(selectedRow.children[THETA_INDEX].innerText));
@@ -112,9 +115,9 @@ chrome.storage.local.get("props", function (item) {
 		
 		for(let i = 0; gridRows && i < gridRows.length; i++) {
 			let selectedRow = gridRows[i] || undefined;
-			let premiumText = selectedRow?.getElementsByTagName("div")[5]?.innerText?.replace("Sell at ", "") || undefined;
+			let premiumText = selectedRow?.getElementsByTagName("div")[BID_INDEX]?.innerText?.replace("Sell at ", "") || undefined;
 			
-			if(selectedRow && selectedRow.children.length == 14 && expirationText && premiumText) {
+			if(selectedRow && selectedRow.children.length == numColumns && expirationText && premiumText) {
 				let {dte, tradingDTE, premium} = getDTEsAndPremium(expirationText, premiumText);
 				
 				if(isNaN(dte) || isNaN(tradingDTE) || isNaN(premium)) {
@@ -173,10 +176,10 @@ chrome.storage.local.get("props", function (item) {
 	 **/
 	let titleElement = document.getElementsByClassName("portfolio-dashboard__container-content--title")[0];
 	if(titleElement 
-		&& (titleElement.innerHTML.indexOf("SPY Long Options") >= 0 
-			|| titleElement.innerHTML.indexOf("IWM Long Options") >= 0 
-			|| titleElement.innerHTML.indexOf("SPY Short Options") >= 0 
-			|| titleElement.innerHTML.indexOf("IWM Short Options") >= 0)) {
+		&& (titleElement.innerHTML.indexOf("SPY PPD") >= 0 
+			|| titleElement.innerHTML.indexOf("IWM PPD") >= 0 
+			|| titleElement.innerHTML.indexOf("SPY Month") >= 0 
+			|| titleElement.innerHTML.indexOf("IWM Month") >= 0)) {
 		let leftRows = document.getElementsByClassName("ag-pinned-left-cols-container")[0]?.getElementsByClassName("ag-row");
 		let rightRows = document.getElementsByClassName("ag-center-cols-container")[0]?.getElementsByClassName("ag-row");
 		
