@@ -87,6 +87,7 @@ chrome.storage.local.get("props", function (item) {
 		let maxTimeValue = 0;
 		let minIvValue = 100;
 		let maxTheta = 0;
+		let midDelta = 0;
 
 		let gridRows = document.getElementsByClassName("ag-center-cols-container")[0].getElementsByClassName("ag-row ag-row-level-1") || undefined;
 		
@@ -98,6 +99,7 @@ chrome.storage.local.get("props", function (item) {
 				let timeValue = Math.abs(Number(selectedRow.children[TV_INDEX].innerText));
 				let ivValue = Math.abs(Number(selectedRow.children[IV_INDEX].innerText.replace("%", "")));
 				let theta = Math.abs(Number(selectedRow.children[THETA_INDEX].innerText));
+				let delta = Math.abs(Number(selectedRow.children[DELTA_INDEX].innerText));
 					
 				if(theta > maxTheta) {
 					maxTheta = theta;
@@ -109,6 +111,10 @@ chrome.storage.local.get("props", function (item) {
 				
 				if(ivValue < minIvValue) {
 					minIvValue = ivValue;
+				}
+				
+				if(Math.abs(.5 - delta) < Math.abs(.5 - midDelta)) {
+					midDelta = delta;
 				}
 			}
 		}
@@ -158,7 +164,7 @@ chrome.storage.local.get("props", function (item) {
 						selectedRow.children[IV_INDEX].style.backgroundColor = orangeHighlight;
 					}
 					
-					if(delta > 0.45 && delta < 0.55) {
+					if(delta == midDelta) {
 						selectedRow.children[DELTA_INDEX].style.backgroundColor = greenHighlight;
 					} else if(delta > 0.9 || delta < 0.1) {
 						selectedRow.children[DELTA_INDEX].style.backgroundColor = redHighlight;
