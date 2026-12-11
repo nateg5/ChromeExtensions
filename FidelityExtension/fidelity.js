@@ -17,7 +17,7 @@ chrome.storage.local.get("props", function (item) {
 	
 	let gridRowHeader = document.getElementsByClassName("grid-row header")[0];
 	if(gridRowHeader) {
-		gridRowHeader.children[2].innerHTML = "Premium per day";
+		gridRowHeader.children[2].innerHTML = "PPD";
 	}
 	
 	let gridRows = document.getElementsByClassName("osb-grid")[0]?.getElementsByClassName("grid-row") || undefined;
@@ -57,23 +57,29 @@ chrome.storage.local.get("props", function (item) {
 	}
 	
 	if(singleDate) {	
-		let numColumns = 14;
-	
-		let STRIKE_INDEX = 0;
-		let BID_INDEX = 3;
-		let PPD_INDEX = 4;
-		let TV_INDEX = 6;
-		let IV_INDEX = 11;
-		let DELTA_INDEX = 12;
-		let THETA_INDEX = 13;
+		let STRIKE_INDEX = "Strike";
+		let BID_INDEX = "Bid";
+		let PPD_INDEX = "Last";
+		let TV_INDEX = "Time value";
+		let IV_INDEX = "Implied volatility";
+		let DELTA_INDEX = "Delta";
+		let THETA_INDEX = "Theta";
+		
+		let hm = {};
+		let headerCellText = document.getElementsByClassName("ag-header-cell-text");
+		
+		for(let i = 0; i < headerCellText.length; i++) {
+			let ht = headerCellText[i].innerText;
+			if(ht == "PPD") {
+				ht = PPD_INDEX;
+			}
+			hm[ht] = i;
+		}
 		
 		let optionStrategy = document.getElementsByClassName("binding-val")[0]?.innerText;
-		if(optionStrategy == "Calls") {
-			TV_INDEX = 5;
-			IV_INDEX = 10;
-		} else if(optionStrategy == "Puts") {		
+		if(optionStrategy == "Puts") {		
 			let headerRow = document.getElementsByClassName("ag-header-row ag-header-row-column")[0];
-			headerRow.children[PPD_INDEX].getElementsByClassName("ag-header-cell-text")[0].innerHTML = "Premium per day";
+			headerRow.children[hm[PPD_INDEX]].getElementsByClassName("ag-header-cell-text")[0].innerHTML = "PPD";
 		} else {
 			return;
 		}
@@ -95,11 +101,11 @@ chrome.storage.local.get("props", function (item) {
 		for(let i = 0; gridRows && i < gridRows.length; i++) {
 			let selectedRow = gridRows[i] || undefined;
 			
-			if(selectedRow && selectedRow.children.length == numColumns) {
-				let timeValue = Math.abs(Number(selectedRow.children[TV_INDEX].innerText));
-				let ivValue = Math.abs(Number(selectedRow.children[IV_INDEX].innerText.replace("%", "")));
-				let theta = Math.abs(Number(selectedRow.children[THETA_INDEX].innerText));
-				let delta = Math.abs(Number(selectedRow.children[DELTA_INDEX].innerText));
+			if(selectedRow && selectedRow.children.length > 0) {
+				let timeValue = Math.abs(Number(selectedRow.children[hm[TV_INDEX]]?.innerText)) || undefined;
+				let ivValue = Math.abs(Number(selectedRow.children[hm[IV_INDEX]]?.innerText.replace("%", ""))) || undefined;
+				let theta = Math.abs(Number(selectedRow.children[hm[THETA_INDEX]]?.innerText)) || undefined;
+				let delta = Math.abs(Number(selectedRow.children[hm[DELTA_INDEX]]?.innerText)) || undefined;
 					
 				if(theta > maxTheta) {
 					maxTheta = theta;
@@ -121,55 +127,55 @@ chrome.storage.local.get("props", function (item) {
 		
 		for(let i = 0; gridRows && i < gridRows.length; i++) {
 			let selectedRow = gridRows[i] || undefined;
-			let premiumText = selectedRow?.getElementsByTagName("div")[BID_INDEX]?.innerText?.replace("Sell at ", "") || undefined;
+			let premiumText = selectedRow?.getElementsByTagName("div")[hm[BID_INDEX]]?.innerText?.replace("Sell at ", "") || undefined;
 			
-			if(selectedRow && selectedRow.children.length == numColumns && expirationText && premiumText) {
+			if(selectedRow && selectedRow.children.length > 0 && expirationText && premiumText) {
 				let {dte, tradingDTE, premium} = getDTEsAndPremium(expirationText, premiumText);
 				
 				if(isNaN(dte) || isNaN(tradingDTE) || isNaN(premium)) {
-					selectedRow.children[PPD_INDEX].innerHTML = "--";
+					selectedRow.children[hm[PPD_INDEX]].innerHTML = "--";
 				} else {
 					let ppd = calculatePPD(premium, tradingDTE);
-					let strike = Number(selectedRow.children[STRIKE_INDEX].innerText);
-					let timeValue = Math.abs(Number(selectedRow.children[TV_INDEX].innerText));
-					let ivValue = Math.abs(Number(selectedRow.children[IV_INDEX].innerText.replace("%", "")));
-					let delta = Math.abs(Number(selectedRow.children[DELTA_INDEX].innerText));
-					let theta = Math.abs(Number(selectedRow.children[THETA_INDEX].innerText));
+					let strike = Number(selectedRow.children[hm[STRIKE_INDEX]]?.innerText) || undefined;
+					let timeValue = Math.abs(Number(selectedRow.children[hm[TV_INDEX]]?.innerText)) || undefined;
+					let ivValue = Math.abs(Number(selectedRow.children[hm[IV_INDEX]]?.innerText.replace("%", ""))) || undefined;
+					let delta = Math.abs(Number(selectedRow.children[hm[DELTA_INDEX]]?.innerText)) || undefined;
+					let theta = Math.abs(Number(selectedRow.children[hm[THETA_INDEX]]?.innerText)) || undefined;
 					
-					selectedRow.children[PPD_INDEX].innerHTML = "<div>$" + ppd + "/day</div>";
+					selectedRow.children[hm[PPD_INDEX]].innerHTML = "<div>$" + ppd + "</div>";
 					
 					if(ppd / strike > .1) {
-						selectedRow.children[PPD_INDEX].style.backgroundColor = greenHighlight;
+						selectedRow.children[hm[PPD_INDEX]].style.backgroundColor = greenHighlight;
 					}
 					
 					if(theta == maxTheta) {
-						selectedRow.children[THETA_INDEX].style.backgroundColor = greenHighlight;
+						selectedRow.children[hm[THETA_INDEX]].style.backgroundColor = greenHighlight;
 					} else if(theta < maxTheta / 10) {
-						selectedRow.children[THETA_INDEX].style.backgroundColor = redHighlight;
+						selectedRow.children[hm[THETA_INDEX]].style.backgroundColor = redHighlight;
 					} else if(theta < maxTheta / 2) {
-						selectedRow.children[THETA_INDEX].style.backgroundColor = orangeHighlight;
+						selectedRow.children[hm[THETA_INDEX]].style.backgroundColor = orangeHighlight;
 					}
 					
 					if(timeValue == maxTimeValue) {
-						selectedRow.children[TV_INDEX].style.backgroundColor = greenHighlight;
+						selectedRow.children[hm[TV_INDEX]].style.backgroundColor = greenHighlight;
 					} else if(timeValue < maxTimeValue / 10) {
-						selectedRow.children[TV_INDEX].style.backgroundColor = redHighlight;
+						selectedRow.children[hm[TV_INDEX]].style.backgroundColor = redHighlight;
 					} else if(timeValue < maxTimeValue / 2) {
-						selectedRow.children[TV_INDEX].style.backgroundColor = orangeHighlight;
+						selectedRow.children[hm[TV_INDEX]].style.backgroundColor = orangeHighlight;
 					}
 					
 					if(ivValue == minIvValue) {
-						selectedRow.children[IV_INDEX].style.backgroundColor = greenHighlight;
+						selectedRow.children[hm[IV_INDEX]].style.backgroundColor = greenHighlight;
 					} else if(ivValue > minIvValue * 1.5) {
-						selectedRow.children[IV_INDEX].style.backgroundColor = orangeHighlight;
+						selectedRow.children[hm[IV_INDEX]].style.backgroundColor = orangeHighlight;
 					}
 					
 					if(delta == midDelta) {
-						selectedRow.children[DELTA_INDEX].style.backgroundColor = greenHighlight;
+						selectedRow.children[hm[DELTA_INDEX]].style.backgroundColor = greenHighlight;
 					} else if(delta > 0.9 || delta < 0.1) {
-						selectedRow.children[DELTA_INDEX].style.backgroundColor = redHighlight;
+						selectedRow.children[hm[DELTA_INDEX]].style.backgroundColor = redHighlight;
 					} else if(delta > 0.75 || delta < 0.25) {
-						selectedRow.children[DELTA_INDEX].style.backgroundColor = orangeHighlight;
+						selectedRow.children[hm[DELTA_INDEX]].style.backgroundColor = orangeHighlight;
 					}
 				}
 			}
