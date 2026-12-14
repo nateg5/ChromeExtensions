@@ -4,7 +4,7 @@ chrome.storage.local.get("props", function (item) {
       return;
     }
 	
-	let rawListings = document.getElementsByClassName("Nv2PK THOPZb CpccDe") || [];
+	let rawListings = document.querySelector("[role='article']") || [];
 	
 	if(rawListings.length == 0) {
 		return;
