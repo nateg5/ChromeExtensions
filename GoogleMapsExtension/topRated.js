@@ -4,7 +4,7 @@ chrome.storage.local.get("props", function (item) {
       return;
     }
 	
-	let rawListings = document.querySelector("[role='article']") || [];
+	let rawListings = document.querySelectorAll("[role='article']") || [];
 	
 	if(rawListings.length == 0) {
 		return;
