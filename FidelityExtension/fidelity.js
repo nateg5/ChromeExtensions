@@ -65,6 +65,7 @@ chrome.storage.local.get("props", function (item) {
 		let DELTA_INDEX = "Delta";
 		let THETA_INDEX = "Theta";
 		let GAMMA_INDEX = "Gamma";
+		let VEGA_INDEX = "Vega";
 		
 		let hm = {};
 		let headerCellText = document.getElementsByClassName("ag-header-cell-text");
@@ -96,6 +97,7 @@ chrome.storage.local.get("props", function (item) {
 		let maxTheta = 0;
 		let midDelta = 0;
 		let maxGamma = 0;
+		let maxVega = 0;
 
 		let gridRows = document.getElementsByClassName("ag-center-cols-container")[0].getElementsByClassName("ag-row ag-row-level-1") || undefined;
 		
@@ -109,6 +111,7 @@ chrome.storage.local.get("props", function (item) {
 				let theta = Math.abs(Number(selectedRow.children[hm[THETA_INDEX]]?.innerText)) || undefined;
 				let delta = Math.abs(Number(selectedRow.children[hm[DELTA_INDEX]]?.innerText)) || undefined;
 				let gamma = Math.abs(Number(selectedRow.children[hm[GAMMA_INDEX]]?.innerText)) || undefined;
+				let vega = Math.abs(Number(selectedRow.children[hm[VEGA_INDEX]]?.innerText)) || undefined;
 					
 				if(theta > maxTheta) {
 					maxTheta = theta;
@@ -128,6 +131,10 @@ chrome.storage.local.get("props", function (item) {
 				
 				if(gamma > maxGamma) {
 					maxGamma = gamma;
+				}
+				
+				if(vega > maxVega) {
+					maxVega = vega;
 				}
 			}
 		}
@@ -149,6 +156,7 @@ chrome.storage.local.get("props", function (item) {
 					let delta = Math.abs(Number(selectedRow.children[hm[DELTA_INDEX]]?.innerText)) || undefined;
 					let theta = Math.abs(Number(selectedRow.children[hm[THETA_INDEX]]?.innerText)) || undefined;
 					let gamma = Math.abs(Number(selectedRow.children[hm[GAMMA_INDEX]]?.innerText)) || undefined;
+					let vega = Math.abs(Number(selectedRow.children[hm[VEGA_INDEX]]?.innerText)) || undefined;
 					
 					selectedRow.children[hm[PPD_INDEX]].innerHTML = "<div>$" + ppd + "</div>";
 					
@@ -192,6 +200,14 @@ chrome.storage.local.get("props", function (item) {
 						selectedRow.children[hm[GAMMA_INDEX]].style.backgroundColor = redHighlight;
 					} else if(gamma < maxGamma / 2) {
 						selectedRow.children[hm[GAMMA_INDEX]].style.backgroundColor = orangeHighlight;
+					}
+					
+					if(vega == maxVega) {
+						selectedRow.children[hm[VEGA_INDEX]].style.backgroundColor = greenHighlight;
+					} else if(vega < maxVega / 10) {
+						selectedRow.children[hm[VEGA_INDEX]].style.backgroundColor = redHighlight;
+					} else if(vega < maxVega / 2) {
+						selectedRow.children[hm[VEGA_INDEX]].style.backgroundColor = orangeHighlight;
 					}
 				}
 			}
